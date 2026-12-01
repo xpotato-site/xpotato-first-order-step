@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>一次系のステップ応答 | Xpotato</title>
+  <meta name="description" content="初期値を持つ一次系のステップ応答を、式とグラフで確かめる。">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header class="page-heading">
+    <p class="kicker">制御工学 / ラプラス変換</p>
+    <h1>一次系のステップ応答</h1>
+    <p>初期値から定常値へ。式とグラフで、変化を確かめます。</p>
+  </header>
+  <div class="workspace">
+    <section class="setup" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">条件</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="gain">ゲイン <var>K</var></label>
+          <input id="gain" value="2" maxlength="64" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="gain-unit gain-error">
+          <small class="unit" id="gain-unit">出力 / 入力</small>
+          <small class="field-error" id="gain-error" hidden></small>
+        </div>
+        <div class="field">
+          <label for="tau">時定数 <var>τ</var></label>
+          <input id="tau" value="1.5" maxlength="64" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="tau-unit tau-error">
+          <small class="unit" id="tau-unit">秒</small>
+          <small class="field-error" id="tau-error" hidden></small>
+        </div>
+        <div class="field">
+          <label for="initial">初期値 <var>y</var><sub>0</sub></label>
+          <input id="initial" value="0" maxlength="64" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="initial-unit initial-error">
+          <small class="unit" id="initial-unit">出力の単位</small>
+          <small class="field-error" id="initial-error" hidden></small>
+        </div>
+        <div class="field">
+          <label for="step">入力 <var>U</var><sub>0</sub></label>
+          <input id="step" value="3" maxlength="64" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="step-unit step-error">
+          <small class="unit" id="step-unit">入力の単位</small>
+          <small class="field-error" id="step-error" hidden></small>
+        </div>
+      </div>
+      <div class="presets">
+        <span>例</span>
+        <button type="button" data-preset="rise">増加</button>
+        <button type="button" data-preset="decay">自由減衰</button>
+        <button type="button" data-preset="crosses">符号反転</button>
+      </div>
+      <p class="caption">入力は <var>t</var> = 0 で 0 から <var>U</var><sub>0</sub> に変わり、その後は一定です。</p>
+    </section>
+    <section class="response" aria-labelledby="response-heading">
+      <div class="response-heading">
+        <h2 id="response-heading">応答</h2>
+        <span id="behavior" class="caption"></span>
+      </div>
+      <p id="invalid" class="caption" aria-live="polite" hidden>条件を直すと、応答を表示します。</p>
+      <div id="valid">
+        <div class="metrics" aria-label="応答の要点">
+          <dl><dt>初期値 <var>y</var><sub>0</sub></dt><dd id="initial-value"></dd></dl>
+          <dl><dt>時定数での値 <var>y</var>(<var>τ</var>)</dt><dd id="tau-value"></dd></dl>
+          <dl><dt>定常値 <var>y</var><sub>∞</sub></dt><dd id="steady-value"></dd></dl>
+        </div>
+        <figure>
+          <svg xmlns="http://www.w3.org/2000/svg" id="chart" role="img" aria-labelledby="chart-title chart-desc">
+            <title id="chart-title">一次系の応答曲線</title>
+            <desc id="chart-desc"></desc>
+            <g id="plot" aria-hidden="true"></g>
+          </svg>
+          <figcaption id="chart-note"></figcaption>
+        </figure>
+        <div class="inspect">
+          <div class="inspect-heading">
+            <label for="position">時刻を調べる</label>
+            <div class="snap" aria-label="時刻の目安">
+              <button type="button" data-ratio="0">0</button>
+              <button type="button" data-ratio="1"><var>τ</var></button>
+              <button type="button" data-ratio="3">3<var>τ</var></button>
+              <button type="button" data-ratio="5">5<var>τ</var></button>
+            </div>
+          </div>
+          <input id="position" type="range" min="0" max="6" step=".01" value="1" aria-describedby="position-value">
+          <output id="position-value" for="position"></output>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="derivation" aria-labelledby="derivation-heading">
+    <h2 id="derivation-heading">応答を求める式</h2>
+    <div class="equations">
+      <div class="equation">
+        <h3>1. 微分方程式</h3>
+        <div class="math-line"><math display="block" aria-label="タウ掛けるワイの時間微分、足すワイ、イコール、ケイ掛けるユーゼロ">
+          <mrow><mi>τ</mi><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mi>y</mi><mo>=</mo><mi>K</mi><msub><mi>U</mi><mn>0</mn></msub></mrow>
+        </math></div>
+        <p><var>t</var> ≥ 0、<var>τ</var> &gt; 0。<var>y</var>(0) = <var>y</var><sub>0</sub>。<var>t</var> と <var>τ</var> は秒、<var>y</var> は出力の単位です。</p>
+      </div>
+      <div class="equation">
+        <h3>2. ラプラス変換</h3>
+        <div class="math-line"><math display="block" aria-label="ワイエス、イコール、分子はケイユーゼロ割るエス足すタウワイゼロ、分母はタウエス足す一">
+          <mrow><mi>Y</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>K</mi><msub><mi>U</mi><mn>0</mn></msub><mo>/</mo><mi>s</mi><mo>+</mo><mi>τ</mi><msub><mi>y</mi><mn>0</mn></msub></mrow><mrow><mi>τ</mi><mi>s</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow>
+        </math></div>
+        <p><var>y</var>′ の片側変換は <var>sY</var>(<var>s</var>) − <var>y</var><sub>0</sub>。<var>s</var> の単位は 1/秒、<var>Y</var> は出力×秒。Re(<var>s</var>) &gt; 0 で使えます。</p>
+      </div>
+      <div class="equation">
+        <h3>3. 時間応答</h3>
+        <div class="math-line"><math display="block" aria-label="ワイティー、イコール、ワイ無限大、足す、ワイゼロ引くワイ無限大に、指数マイナスティー割るタウを掛ける">
+          <mrow><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>y</mi><mi>∞</mi></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mn>0</mn></msub><mo>−</mo><msub><mi>y</mi><mi>∞</mi></msub><mo stretchy="false">)</mo><msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>t</mi><mo>/</mo><mi>τ</mi></mrow></msup></mrow>
+        </math></div>
+        <p><var>y</var><sub>∞</sub> = <var>KU</var><sub>0</sub>。<var>t</var> = <var>τ</var> では、初期値から定常値までの変化量の約 63.2% だけ進みます（変化がある場合）。</p>
+      </div>
+    </div>
+  </section>
+  <noscript><p>グラフを表示するには JavaScript を有効にしてください。</p></noscript>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
